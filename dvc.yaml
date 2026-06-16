@@ -1,0 +1,39 @@
+stages:
+  load_data:
+    cmd: python src/data_loader.py
+    deps:
+      - data/breast_cancer.csv
+    outs:
+      - data/train.csv
+      - data/test.csv
+
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+      - data/train.csv
+      - data/test.csv
+    outs:
+      - data/train_processed.csv
+      - data/test_processed.csv
+      - models/scaler.pkl
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - data/train_processed.csv
+      - data/test_processed.csv
+    params:
+      - train.n_estimators
+      - train.max_depth
+      - train.learning_rate
+    outs:
+      - models/model.pkl
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - models/model.pkl
+      - data/test_processed.csv
+    metrics:
+      - metrics.json:
+          cache: false
